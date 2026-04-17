@@ -33,12 +33,12 @@ const login = async (req, res) => {
         email: found.email,
         role: found.role,
       };
-      const token = jwt.sign(user, SECRET, { expiresIn: "1h" });
+      const token = jwt.sign(user, SECRET, { expiresIn: "30d" });
       res.cookie("token", token, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "strict",
-        maxAge: 3600000 // 1 hour
+        secure: true, // Always true for production HTTPS
+        sameSite: "none", // Required for cross-site Render -> Vercel cookies
+        maxAge: 30 * 24 * 60 * 60 * 1000 // 30 Days in milliseconds
       });
       res.json({ ...user, token }); // Leaving token in payload for fallback just in case
     } else {

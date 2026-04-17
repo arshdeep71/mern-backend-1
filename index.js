@@ -44,7 +44,8 @@ const corsOptions = {
     const allowed = [
       process.env.FRONTEND_URL || "http://localhost:5173",
       /^http:\/\/localhost:\d+$/,
-      "null" // Handle HTML form POSTs which sometimes send 'null' as strings
+      /\.vercel\.app$/, // Allow ALL vercel subdomains so preview links work!
+      "null"
     ];
     // allow non-browser requests where origin is undefined
     if (!origin) return callback(null, true); 
