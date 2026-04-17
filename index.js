@@ -128,6 +128,24 @@ app.use("/users", userRouter);
 app.use("/products", productRouter);
 app.use("/orders", orderRouter);
 
+// --- UNIVERSAL IMAGE PROXY (Bypass CORS/Hotlinking Blocks) ---
+import axios from "axios";
+app.get("/proxy/image", async (req, res) => {
+  const { url } = req.query;
+  if (!url) return res.status(400).send("No URL provided");
+  try {
+    const response = await axios.get(url, { 
+      responseType: "arraybuffer",
+      headers: { "User-Agent": "Mozilla/5.0" } // Mimic browser to avoid bot blocks
+    });
+    const contentType = response.headers["content-type"];
+    res.set("Content-Type", contentType);
+    res.send(response.data);
+  } catch (err) {
+    res.status(500).send("Failed to fetch image");
+  }
+});
+
 // 6. Database & Server Start
 import { createServer } from "http";
 import { Server } from "socket.io";
