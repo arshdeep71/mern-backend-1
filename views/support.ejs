@@ -1,0 +1,209 @@
+<div class="h-[calc(100vh-100px)] flex border bg-white shadow-xl shadow-slate-200/50 overflow-hidden" style="border-radius: 20px;">
+  
+  <!-- Sidebar -->
+  <div class="w-80 border-r border-slate-100 flex flex-col bg-slate-50/50">
+    <div class="p-6 border-b border-slate-100 bg-white">
+      <h5 class="font-black text-slate-900 tracking-tight text-lg mb-1">Support Queue</h5>
+      <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Active Tickets</p>
+    </div>
+    <div class="flex-1 overflow-y-auto px-3 py-4 space-y-2" id="ticketList">
+      <!-- Tickets injected by JS -->
+    </div>
+  </div>
+
+  <!-- Chat Area -->
+  <div class="flex-1 flex flex-col bg-white relative">
+    
+    <!-- Placeholder -->
+    <div class="absolute inset-0 flex flex-col justify-center items-center bg-[#F9F9FB] z-10 transition-opacity duration-300" id="noChatPlaceholder">
+      <div class="w-20 h-20 bg-white rounded-full shadow-sm flex items-center justify-center mb-5 border border-slate-100">
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+      </div>
+      <p class="text-sm font-bold text-slate-400 uppercase tracking-widest">Select a ticket to begin</p>
+    </div>
+
+    <!-- Active Chat -->
+    <div class="flex-1 flex flex-col hidden h-full" id="activeChat">
+      <!-- Header -->
+      <div class="px-8 py-5 border-b border-slate-100 bg-white flex justify-between items-center z-20 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)]">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 bg-indigo-50 rounded-full flex items-center justify-center border border-indigo-100 text-indigo-600 font-bold" id="chatInitials">U</div>
+          <div>
+            <h5 class="font-bold text-slate-900 text-sm tracking-tight mb-0.5" id="chatTitle">User</h5>
+            <p class="text-[11px] font-medium text-slate-500" id="chatEmail">user@email.com</p>
+          </div>
+        </div>
+        <button onclick="resolveChat()" class="px-5 py-2.5 bg-emerald-50 text-emerald-600 hover:bg-emerald-500 hover:text-white transition-colors rounded-xl text-[11px] font-black uppercase tracking-widest shadow-sm">
+          Mark Resolved
+        </button>
+      </div>
+      
+      <!-- Messages -->
+      <div class="flex-1 p-8 overflow-y-auto bg-slate-50 space-y-6" id="messagesContainer">
+        <!-- Messages injected here -->
+      </div>
+      
+      <!-- Input -->
+      <div class="p-5 border-t border-slate-100 bg-white">
+        <form id="replyForm" class="flex gap-3 relative">
+          <input type="text" id="replyInput" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-6 py-4 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all placeholder:text-slate-400" autocomplete="off" placeholder="Write your reply as admin...">
+          <button type="submit" class="absolute right-2 top-2 bottom-2 aspect-square bg-indigo-600 hover:bg-indigo-700 transition tracking-widest text-white rounded-xl shadow-lg shadow-indigo-200 flex items-center justify-center cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io();
+  let currentActiveEmail = null;
+  let rawSupports = <%- JSON.stringify(supports) %>;
+
+  function renderSidebar() {
+    const list = document.getElementById('ticketList');
+    if (rawSupports.length === 0) {
+      list.innerHTML = `<div class="text-center p-8 text-slate-400 text-xs font-bold uppercase tracking-widest">No Active Tickets</div>`;
+      return;
+    }
+
+    // Sort by latest message
+    rawSupports.sort((a, b) => {
+      const msga = a.messages[a.messages.length - 1]?.createdAt || a.updatedAt;
+      const msgb = b.messages[b.messages.length - 1]?.createdAt || b.updatedAt;
+      return new Date(msgb) - new Date(msga);
+    });
+
+    list.innerHTML = rawSupports.map(chat => {
+      const activeClass = chat.userEmail === currentActiveEmail ? 'bg-indigo-600 border-indigo-600 text-white shadow-xl shadow-indigo-200' : 'bg-white border-slate-100 hover:border-indigo-200 hover:shadow-md text-slate-800';
+      const titleClass = chat.userEmail === currentActiveEmail ? 'text-white' : 'text-slate-900';
+      const textClass = chat.userEmail === currentActiveEmail ? 'text-indigo-100' : 'text-slate-500';
+      const topicClass = chat.userEmail === currentActiveEmail ? 'bg-indigo-500/50 text-white border-indigo-400' : 'bg-slate-100 text-slate-600 border-slate-200';
+      
+      const lastMsg = chat.messages.length > 0 ? chat.messages[chat.messages.length - 1].text : 'No messages';
+      const dt = new Date(chat.messages[chat.messages.length - 1]?.createdAt || chat.updatedAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+      return `
+        <button onclick="loadChat('${chat.userEmail}')" class="w-full text-left p-4 rounded-2xl border transition-all duration-300 ${activeClass}">
+          <div class="flex justify-between items-start mb-2">
+            <h6 class="font-bold text-sm tracking-tight ${titleClass} truncate pr-2">${chat.userName}</h6>
+            <span class="text-[9px] font-black tracking-widest opacity-60 flex-shrink-0 mt-0.5">${dt}</span>
+          </div>
+          <div class="mb-2">
+            <span class="inline-block px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-widest border ${topicClass}">${chat.topic}</span>
+          </div>
+          <p class="text-[11px] truncate font-medium ${textClass}">${lastMsg}</p>
+        </button>
+      `;
+    }).join('');
+  }
+
+  function renderMessage(msg) {
+    const isAdmin = msg.sender === 'admin';
+    const align = isAdmin ? 'justify-end' : 'justify-start';
+    
+    if (msg.sender === 'bot') {
+       return `
+        <div class="flex justify-center my-4">
+          <div class="bg-slate-200/50 border border-slate-200 px-4 py-1.5 rounded-full text-[10px] font-bold text-slate-500 uppercase tracking-widest shadow-sm">
+            ${msg.text}
+          </div>
+        </div>
+       `;
+    }
+
+    const bubbleStyle = isAdmin 
+      ? 'bg-indigo-600 text-white rounded-br-none shadow-lg shadow-indigo-200' 
+      : 'bg-white text-slate-700 border border-slate-100 rounded-bl-none shadow-sm';
+
+    return `
+      <div class="flex ${align}">
+        <div class="max-w-[70%]">
+          <div class="px-5 py-3.5 rounded-2xl text-[13px] font-medium leading-relaxed ${bubbleStyle}">
+            ${msg.text}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  window.loadChat = function(email) {
+    currentActiveEmail = email;
+    renderSidebar(); // re-render to set active class
+    
+    socket.emit("admin_join_support"); 
+    
+    document.getElementById('noChatPlaceholder').style.opacity = '0';
+    setTimeout(() => {
+      document.getElementById('noChatPlaceholder').classList.add('hidden');
+      document.getElementById('activeChat').classList.remove('hidden');
+    }, 300);
+    
+    const chat = rawSupports.find(c => c.userEmail === email);
+    if(!chat) return;
+
+    document.getElementById('chatTitle').innerText = chat.userName;
+    document.getElementById('chatEmail').innerText = chat.userEmail;
+    document.getElementById('chatInitials').innerText = chat.userName.charAt(0).toUpperCase();
+    
+    const mc = document.getElementById('messagesContainer');
+    mc.innerHTML = chat.messages.map(renderMessage).join('');
+    mc.scrollTop = mc.scrollHeight;
+  };
+
+  document.getElementById('replyForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if(!currentActiveEmail) return;
+    const txt = document.getElementById('replyInput').value.trim();
+    if(!txt) return;
+    
+    socket.emit("send_support_msg", {
+      email: currentActiveEmail,
+      sender: "admin",
+      text: txt
+    });
+    document.getElementById('replyInput').value = '';
+  });
+
+  window.resolveChat = function() {
+    if(!currentActiveEmail) return;
+    if(confirm("Confirm: Mark ticket as resolved?")) {
+      socket.emit("resolve_support", { email: currentActiveEmail });
+    }
+  }
+
+  // Socket Receivers
+  socket.on("receive_support_msg", (data) => {
+    const idx = rawSupports.findIndex(s => s.userEmail === data.email);
+    if(idx !== -1 && data.chat) {
+       rawSupports[idx] = data.chat;
+    } else if (data.chat) {
+       rawSupports.push(data.chat);
+    }
+    
+    renderSidebar();
+
+    if(currentActiveEmail === data.email) {
+      const mc = document.getElementById('messagesContainer');
+      mc.innerHTML += renderMessage(data.message);
+      mc.scrollTop = mc.scrollHeight;
+    }
+  });
+
+  socket.on("support_resolved", ({ email }) => {
+     rawSupports = rawSupports.filter(s => s.userEmail !== email);
+     renderSidebar();
+     if(currentActiveEmail === email) {
+        currentActiveEmail = null;
+        document.getElementById('activeChat').classList.add('hidden');
+        const ph = document.getElementById('noChatPlaceholder');
+        ph.classList.remove('hidden');
+        setTimeout(() => ph.style.opacity = '1', 50);
+     }
+  });
+
+  // Initial render
+  setTimeout(renderSidebar, 100);
+</script>

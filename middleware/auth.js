@@ -1,15 +1,25 @@
 import jwt from "jsonwebtoken";
-const SECRET = "hello123"
+const SECRET = process.env.JWT_SECRET || "hello123";
+
+// JWT auth for API routes (frontend)
 const authenticate = (req, res, next) => {
-  const authHeader = req.headers.authorization;
-  const token = authHeader.split(" ")[1];
+  let token;
+  if (req.cookies && req.cookies.token) {
+    token = req.cookies.token;
+  } else if (req.headers.authorization && req.headers.authorization.startsWith("Bearer ")) {
+    token = req.headers.authorization.split(" ")[1];
+  }
+
+  if (!token) {
+    return res.status(401).json({ message: "Access Denied: No Token Provided" });
+  }
+
   try {
     const user = jwt.verify(token, SECRET);
     req.user = user;
     next();
   } catch (err) {
-    console.log(err);
-    res.status(401).json({ message: "Invalid Token" });
+    res.status(401).json({ message: "Invalid or Expired Token" });
   }
 };
 
@@ -23,4 +33,13 @@ const authorize = (...roles) => {
   };
 };
 
-export {authenticate,authorize}
+// Session auth for admin EJS panel routes
+const isAdmin = (req, res, next) => {
+  if (req.session && req.session.user && req.session.user.role === "admin") {
+    next();
+  } else {
+    res.redirect("/admin");
+  }
+};
+
+export { authenticate, authorize, isAdmin };

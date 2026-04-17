@@ -1,16 +1,228 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
-  </head>
-  <body>
-    <h1>Login Form</h1>
-       <form action="/admin/login" method="POST">
-      <p><input type="text" name="email" placeholder="Email" /></p>
-      <p><input type="password" name="password" placeholder="Password"></p>
-      <p><button>Submit</button></p>
+<%# Admin Login — Premium two-panel layout — Tailwind CDN %>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+  * { font-family: 'Inter', 'Plus Jakarta Sans', sans-serif; }
+
+  /* ── Floating label ── */
+  .input-wrap { position: relative; }
+  .float-input {
+    width: 100%;
+    padding: 22px 16px 8px 44px;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #0f172a;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    appearance: none;
+  }
+  .float-input:focus {
+    background: #fff;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.10);
+  }
+  .float-input:focus + .float-label,
+  .float-input:not(:placeholder-shown) + .float-label {
+    transform: translateY(-22px) scale(0.78);
+    color: #6366f1;
+    background: white;
+    padding: 0 4px;
+  }
+  .float-label {
+    position: absolute;
+    left: 44px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    font-weight: 500;
+    color: #94a3b8;
+    pointer-events: none;
+    transform-origin: left center;
+    transition: transform 0.14s cubic-bezier(0.4,0,0.2,1), color 0.14s, background 0.14s, padding 0.14s;
+    z-index: 10;
+    line-height: 1;
+    background: transparent;
+  }
+  .input-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    pointer-events: none;
+    transition: color 0.15s;
+  }
+  .float-input:focus ~ .input-icon { color: #6366f1; }
+
+  /* ── CTA button ──  */
+  .btn-signin {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+    transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
+    box-shadow: 0 4px 16px rgba(99,102,241,0.3);
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-signin::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.12) 50%, transparent 100%);
+    transform: translateX(-100%);
+    transition: transform 0.5s ease;
+  }
+  .btn-signin:hover::after { transform: translateX(100%); }
+  .btn-signin:hover { filter: brightness(1.06); box-shadow: 0 6px 24px rgba(99,102,241,0.35); transform: translateY(-1px); }
+  .btn-signin:active { transform: scale(0.985); }
+
+  /* ── Right panel marquee ── */
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .marquee-track { animation: marquee 18s linear infinite; white-space: nowrap; display: flex; gap: 48px; }
+
+  /* ── Ambient blobs ── */
+  @keyframes blob1 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(30px,-20px) scale(1.08)} }
+  @keyframes blob2 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-20px,30px) scale(0.94)} }
+  .blob1 { animation: blob1 14s ease-in-out infinite; }
+  .blob2 { animation: blob2 18s ease-in-out infinite; }
+</style>
+
+<div class="min-h-screen flex overflow-hidden" style="background:#f8fafc; font-family:'Inter',sans-serif;">
+
+  <!-- ════ LEFT : Form Panel ════ -->
+  <div class="w-full lg:w-[46%] xl:w-[42%] flex flex-col justify-center px-8 sm:px-14 xl:px-20 py-12 bg-white relative z-10">
+
+    <!-- Background mesh -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden">
+      <div style="position:absolute;top:-60px;right:-60px;width:300px;height:300px;background:radial-gradient(circle,rgba(99,102,241,0.05) 0%,transparent 70%);border-radius:50%;"></div>
+    </div>
+
+    <!-- Logo -->
+    <div class="flex items-center gap-2.5 mb-12 relative">
+      <a href="/" class="flex items-center gap-2.5 no-underline">
+        <div style="width:32px;height:32px;background:linear-gradient(135deg,#6366f1,#4338ca);border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(99,102,241,0.3);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </div>
+        <span style="font-weight:700;font-size:14px;color:#0f172a;letter-spacing:-0.02em;">StoreCore <span style="color:#6366f1;">Admin</span></span>
+      </a>
+    </div>
+
+    <!-- Heading -->
+    <div class="mb-10 relative">
+      <div style="display:inline-flex;align-items:center;gap:6px;background:#eef2ff;border:1px solid #e0e7ff;border-radius:100px;padding:5px 12px;margin-bottom:16px;">
+        <div style="width:6px;height:6px;background:#6366f1;border-radius:50%;"></div>
+        <span style="font-size:10px;font-weight:700;color:#6366f1;text-transform:uppercase;letter-spacing:0.18em;">Secure Access</span>
+      </div>
+      <h1 style="font-size:28px;font-weight:700;color:#0f172a;letter-spacing:-0.03em;line-height:1.1;margin:0 0 8px;">Admin Console</h1>
+      <p style="font-size:13px;color:#94a3b8;font-weight:400;margin:0;">Authorized personnel only. Sign in to continue.</p>
+    </div>
+
+    <!-- Form -->
+    <form action="/admin/login" method="POST" style="display:flex;flex-direction:column;gap:16px;">
+
+      <!-- Email field -->
+      <div class="input-wrap">
+        <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        <input type="email" name="email" id="email" placeholder=" " required class="float-input" autocomplete="email" />
+        <label for="email" class="float-label">Admin email address</label>
+      </div>
+
+      <!-- Password field -->
+      <div class="input-wrap">
+        <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <input type="password" name="password" id="password" placeholder=" " required class="float-input" autocomplete="current-password" />
+        <label for="password" class="float-label">Security key</label>
+      </div>
+
+      <!-- Error alert -->
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div style="display:flex;align-items:flex-start;gap:10px;background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:14px 16px;">
+          <div style="width:18px;height:18px;border-radius:50%;background:#f97316;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div>
+            <p style="font-size:12px;font-weight:600;color:#c2410c;margin:0 0 2px;">Authentication failed</p>
+            <p style="font-size:11px;color:#ea580c;margin:0;font-weight:400;opacity:0.8;"><%= error %></p>
+          </div>
+        </div>
+      <% } %>
+
+      <!-- Submit -->
+      <div style="padding-top:4px;">
+        <button type="submit" class="btn-signin">
+          Sign in to Console →
+        </button>
+      </div>
     </form>
-  </body>
-</html>
+
+    <!-- Footer note -->
+    <p style="font-size:11px;color:#cbd5e1;text-align:center;margin-top:32px;font-weight:500;">
+      This portal is restricted. Unauthorized access is prohibited.
+    </p>
+  </div>
+
+  <!-- ════ RIGHT : Brand Panel ════ -->
+  <div class="hidden lg:flex lg:flex-1 flex-col justify-between relative overflow-hidden" style="background:linear-gradient(160deg,#1e1b4b 0%,#312e81 40%,#1e1b4b 100%);">
+
+    <!-- Ambient blobs -->
+    <div class="blob1" style="position:absolute;top:-80px;right:-80px;width:400px;height:400px;background:radial-gradient(circle,rgba(99,102,241,0.25) 0%,transparent 65%);border-radius:50%;pointer-events:none;"></div>
+    <div class="blob2" style="position:absolute;bottom:-100px;left:-60px;width:350px;height:350px;background:radial-gradient(circle,rgba(139,92,246,0.2) 0%,transparent 65%);border-radius:50%;pointer-events:none;"></div>
+    <!-- Subtle grid -->
+    <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;"></div>
+
+    <!-- Content -->
+    <div style="position:relative;z-index:10;padding:56px 60px;display:flex;flex-direction:column;justify-content:center;height:100%;">
+
+      <!-- Badge -->
+      <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:100px;padding:7px 16px;margin-bottom:32px;width:fit-content;">
+        <div style="width:7px;height:7px;background:#a5b4fc;border-radius:50%;"></div>
+        <span style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.6);text-transform:uppercase;letter-spacing:0.22em;">Operations Dashboard</span>
+      </div>
+
+      <!-- Headline -->
+      <h2 style="font-size:42px;font-weight:800;color:white;letter-spacing:-0.04em;line-height:1.05;margin:0 0 16px;">
+        Control everything.<br/>
+        <span style="color:#a5b4fc;">From one place.</span>
+      </h2>
+      <p style="font-size:13px;color:rgba(255,255,255,0.4);font-weight:400;line-height:1.7;margin:0 0 48px;max-width:340px;">
+        Manage inventory, fulfillment, users, and analytics — all in a single unified console.
+      </p>
+
+      <!-- Feature list -->
+      <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:56px;">
+        <% [
+          ['Real-time order management', 'Monitor and fulfill orders instantly'],
+          ['Inventory control', 'Add, edit, and track all products'],
+          ['User management', 'Full visibility into customer accounts'],
+        ].forEach(([title, sub]) => { %>
+          <div style="display:flex;align-items:flex-start;gap:14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:16px 20px;">
+            <div style="width:8px;height:8px;background:#6366f1;border-radius:50%;margin-top:5px;flex-shrink:0;box-shadow:0 0 8px rgba(99,102,241,0.6);"></div>
+            <div>
+              <p style="font-size:13px;font-weight:600;color:white;margin:0 0 2px;"><%= title %></p>
+              <p style="font-size:11px;color:rgba(255,255,255,0.35);margin:0;font-weight:400;"><%= sub %></p>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+
+      <!-- Marquee ticker -->
+      <div style="overflow:hidden;mask-image:linear-gradient(90deg,transparent,black 15%,black 85%,transparent);">
+        <div class="marquee-track">
+          <% ['ADMIN PANEL', 'SECURE ACCESS', 'REAL-TIME DATA', 'VERSION 4.8.2', 'STABLE BUILD', 'STORECORE', 'ADMIN PANEL', 'SECURE ACCESS', 'REAL-TIME DATA', 'VERSION 4.8.2', 'STABLE BUILD', 'STORECORE'].forEach(t => { %>
+            <span style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.15);text-transform:uppercase;letter-spacing:0.25em;flex-shrink:0;"><%= t %></span>
+          <% }); %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

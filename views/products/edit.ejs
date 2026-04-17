@@ -1,20 +1,79 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-  
-    <h1>Edit Product Form</h1>
-    <form action="/products/<%= product._id %>/edit" method="POST">
-        <p><input type="text" name="name" value="<%= product.name %>" placeholder="Product name"></p>
-        <p><textarea name="description" placeholder="Product description"><%= product.description %></textarea></p>
-    <p><input type="number" name="price" value="<%= product.price %>" placeholder="price"></p>
-    <p><input type="text" name="imageurl" value="<%= product.imageurl %>" placeholder="Image Url"></p>
-    <p><button>Submit</button></p>
-    </form>
-   
-</body>
-</html>
+<div class="max-w-2xl mx-auto">
+    <div class="flex items-center mb-8">
+        <a href="/products/show" class="text-indigo-600 hover:text-indigo-800 transition mr-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+        </a>
+        <h1 class="text-2xl font-bold text-gray-800">Edit Product Details</h1>
+    </div>
+
+    <div class="bg-white p-8 border border-gray-100 rounded-2xl shadow-xl">
+        <form action="/products/<%= product._id %>/edit" method="POST" class="space-y-6">
+            <div>
+                <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Product Name</label>
+                <input 
+                    type="text" 
+                    name="name" 
+                    id="name" 
+                    value="<%= product.name %>" 
+                    required 
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition outline-none font-medium"
+                />
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="price" class="block text-sm font-medium text-gray-700 mb-1">Price (₹)</label>
+                    <input 
+                        type="number" 
+                        name="price" 
+                        id="price" 
+                        value="<%= product.price %>" 
+                        required 
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition outline-none"
+                    />
+                </div>
+                <div>
+                    <label for="imageUrl" class="block text-sm font-medium text-gray-700 mb-1">Image URL</label>
+                    <input 
+                        type="text" 
+                        name="imageUrl" 
+                        id="imageUrl" 
+                        value="<%= product.imageUrl %>" 
+                        required 
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition outline-none"
+                    />
+                </div>
+            </div>
+
+            <div>
+                <label for="desc" class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                <textarea 
+                    name="desc" 
+                    id="desc" 
+                    rows="4" 
+                    required 
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition outline-none"
+                ><%= product.desc %></textarea>
+            </div>
+
+            <div class="flex items-center space-x-4 p-4 bg-indigo-50 rounded-lg mb-6 border border-indigo-100">
+                <div class="flex-shrink-0 h-20 w-20 bg-white rounded-md overflow-hidden border border-indigo-200">
+                    <img class="h-full w-full object-cover" src="<%= product.imageUrl %>" alt="Preview">
+                </div>
+                <div>
+                    <span class="text-xs font-bold text-indigo-400 uppercase tracking-widest">Image Preview</span>
+                    <p class="text-sm text-indigo-700 font-medium">Currently using selected URL above.</p>
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-4 border-t border-gray-50">
+                <a href="/products/show" class="mr-4 px-6 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 transition self-center">Cancel</a>
+                <button type="submit" class="px-8 py-3 bg-indigo-600 text-white rounded-lg font-bold hover:bg-indigo-700 shadow-lg transition uppercase tracking-wider text-sm">
+                    Update Product
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,27 +1,71 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-<h1>User Edit Page</h1>
-<form action="/users/<%= user._id%>/edit" method="POST">
-      <p><input type="text" name="name" value="<%= user.name  %>" placeholder="Name" /></p>
-      <p><input type="text" name="email" value="<%= user.email  %>" placeholder="Email" /></p>
-      <p>
-        <input type="password" name="password" placeholder="New Password" />
-      </p>
-      <p>
-        <select name="role" required>
-            <option value="">--Select Role--</option>
-          <option value="user" <%= user.role === "user" ? "selected" : "" %>>User</option>
-          <option value="admin" <%= user.role === "admin" ? "selected" : "" %>>Admin</option>
-        </select>
-      </p>
-      <p><button>Submit</button></p>
-    </form>
+<div class="max-w-2xl mx-auto">
+    <div class="flex items-center mb-8">
+        <a href="/users" class="text-indigo-600 hover:text-indigo-800 transition mr-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+        </a>
+        <h1 class="text-2xl font-bold text-gray-800">Edit User Details</h1>
+    </div>
 
-</body>
-</html>
+    <div class="bg-white p-8 border border-gray-100 rounded-2xl shadow-xl">
+        <form action="/users/<%= user._id %>/edit" method="POST" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    <input 
+                        type="text" 
+                        name="name" 
+                        id="name" 
+                        value="<%= user.name %>" 
+                        required 
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition outline-none"
+                    />
+                </div>
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                    <input 
+                        type="email" 
+                        name="email" 
+                        id="email" 
+                        value="<%= user.email %>" 
+                        required 
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition outline-none"
+                    />
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-1">New Password (Optional)</label>
+                    <input 
+                        type="password" 
+                        name="password" 
+                        id="password" 
+                        placeholder="Leave blank to keep current" 
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition outline-none"
+                    />
+                </div>
+                <div>
+                    <label for="role" class="block text-sm font-medium text-gray-700 mb-1">User Role</label>
+                    <select 
+                        name="role" 
+                        id="role" 
+                        required 
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition outline-none bg-white font-medium"
+                    >
+                        <option value="user" <%= user.role === "user" ? "selected" : "" %>>Standard User</option>
+                        <option value="admin" <%= user.role === "admin" ? "selected" : "" %>>Administrator</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-4 border-t border-gray-50">
+                <a href="/users" class="mr-4 px-6 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 transition self-center">Cancel</a>
+                <button type="submit" class="px-8 py-3 bg-indigo-600 text-white rounded-lg font-bold hover:bg-indigo-700 shadow-lg transition uppercase tracking-wider text-sm">
+                    Update User
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

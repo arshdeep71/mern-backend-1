@@ -1,13 +1,20 @@
 import userModel from "../models/userModel.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
-const SECRET = "hello123";
+const SECRET = process.env.JWT_SECRET || "hello123";
 const signup = async (req, res) => {
-  const body = req.body;
-  const hashPassword = await bcrypt.hash(body.password, 10);
-  body.password = hashPassword;
-  const result = await userModel.create(body);
-  res.json(result);
+  const { name, email, password, phone, address } = req.body;
+  const hashPassword = await bcrypt.hash(password, 10);
+  const result = await userModel.create({
+    name,
+    email,
+    password: hashPassword,
+    phone,
+    address,
+    role: "user" // Force user role regardless of what is passed
+  });
+  const safeUser = { id: result._id, name: result.name, email: result.email, role: result.role, phone: result.phone, address: result.address };
+  res.status(201).json(safeUser);
 };
 
 const loginForm = (req, res) => {
@@ -16,7 +23,7 @@ const loginForm = (req, res) => {
 
 const login = async (req, res) => {
   const { email, password } = req.body;
-  const found = await userModel.findOne({ email });
+  const found = await userModel.findOne({ email }).select("+password");
   if (found) {
     const chkPassword = await bcrypt.compare(password, found.password);
     if (chkPassword) {
@@ -26,8 +33,14 @@ const login = async (req, res) => {
         email: found.email,
         role: found.role,
       };
-      const token = jwt.sign(user, SECRET, { expiresin: "1h" });
-      res.json({ ...user, token });
+      const token = jwt.sign(user, SECRET, { expiresIn: "1h" });
+      res.cookie("token", token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        maxAge: 3600000 // 1 hour
+      });
+      res.json({ ...user, token }); // Leaving token in payload for fallback just in case
     } else {
       res.status(401).json({ message: "Invalid Password" });
     }
@@ -103,6 +116,75 @@ const saveUser = async (req, res) => {
   res.redirect("/users/");
 };
 
+const getUserDetails = async (req, res) => {
+  const id = req.params.id;
+  try {
+    const user = await userModel.findById(id);
+    res.render("users/details", { user });
+  } catch (err) {
+    res.redirect("/users");
+  }
+};
+
+// ── Profile self-update (JWT protected API) ──
+const updateProfile = async (req, res) => {
+  try {
+    // req.user is set by the `authenticate` middleware from the JWT token
+    const userId = req.user.id;
+    const { name, email, password, phone, address } = req.body;
+
+    const update = {};
+    if (name)    update.name    = name.trim();
+    if (email)   update.email   = email.trim().toLowerCase();
+    if (phone)   update.phone   = phone.trim();
+    if (address) update.address = address.trim();
+
+    if (password && password.trim() !== "") {
+      update.password = await bcrypt.hash(password, 10);
+    }
+
+    const updated = await userModel.findByIdAndUpdate(
+      userId,
+      update,
+      { new: true, runValidators: true }
+    );
+
+    if (!updated) return res.status(404).json({ message: "User not found" });
+
+    // Return safe user object (no password)
+    res.json({
+      id:      updated._id,
+      name:    updated.name,
+      email:   updated.email,
+      phone:   updated.phone   || "",
+      address: updated.address || "",
+      role:    updated.role,
+    });
+  } catch (err) {
+    console.error("Profile update error:", err);
+    res.status(500).json({ message: "Profile update failed", error: err.message });
+  }
+};
+
+// ── Fetch current profile (JWT protected API) ──
+const getProfile = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const user = await userModel.findById(userId);
+    if (!user) return res.status(404).json({ message: "User not found" });
+    res.json({
+      id:      user._id,
+      name:    user.name,
+      email:   user.email,
+      phone:   user.phone   || "",
+      address: user.address || "",
+      role:    user.role,
+    });
+  } catch (err) {
+    res.status(500).json({ message: "Failed to fetch profile" });
+  }
+};
+
 export {
   signup,
   login,
@@ -112,6 +194,9 @@ export {
   showUsers,
   editUser,
   saveUser,
+  getUserDetails,
   loginForm,
   logout,
+  updateProfile,
+  getProfile,
 };

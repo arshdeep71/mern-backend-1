@@ -1,18 +1,99 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <h1>Add Product Form</h1>
-    <form action="/products/add" method="POST">
-        <p><input type="text" name="name" placeholder="Product name"></p>
-        <p><textarea name="desc" placeholder="Product description"></textarea></p>
-    <p><input type="number" name="price" placeholder="price"></p>
-    <p><input type="text" name="imageUrl" placeholder="Image Url"></p>
-    <p><button>Submit</button></p>
-    </form>
-</body>
-</html>
+<div class="max-w-4xl mx-auto">
+    <div class="flex items-center justify-between mb-12">
+        <div class="flex items-center">
+            <a href="/products/show" class="p-3 bg-white border border-slate-200 text-slate-400 hover:text-indigo-600 rounded-2xl transition shadow-sm mr-6 group">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+            </a>
+            <div>
+                <h1 class="text-3xl font-black text-slate-900 tracking-tight">Add New Resource</h1>
+                <p class="text-slate-500 font-semibold mt-1 uppercase text-[10px] tracking-widest">Inventory Catalog Registration</p>
+            </div>
+        </div>
+        <div class="hidden sm:block">
+             <div class="px-5 py-2 bg-indigo-50 border border-indigo-100 rounded-full flex items-center">
+                  <span class="w-2 h-2 bg-indigo-600 rounded-full animate-pulse mr-3"></span>
+                  <span class="text-[10px] font-black text-indigo-700 uppercase tracking-widest">Awaiting Submission</span>
+             </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-2xl shadow-indigo-100/20 overflow-hidden">
+        <div class="bg-slate-900 px-10 py-6 flex items-center justify-between">
+            <p class="text-[10px] font-black text-indigo-400 uppercase tracking-[0.2em]">Product Metadata</p>
+            <div class="flex space-x-1">
+                <div class="w-2 h-2 bg-indigo-500 rounded-full opacity-50"></div>
+                <div class="w-2 h-2 bg-indigo-500 rounded-full opacity-20"></div>
+            </div>
+        </div>
+        <div class="p-10 sm:p-14">
+            <form action="/products/add" method="POST" class="space-y-10">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                    <div class="space-y-2">
+                        <label for="name" class="block text-xs font-black text-slate-400 uppercase tracking-[0.15em] ml-1">Official Name</label>
+                        <input 
+                            type="text" 
+                            name="name" 
+                            id="name" 
+                            placeholder="e.g. Ultra Gaming Headset" 
+                            required 
+                            class="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-indigo-600 focus:bg-white transition-all outline-none font-bold text-slate-900"
+                        />
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <label for="price" class="block text-xs font-black text-slate-400 uppercase tracking-[0.15em] ml-1">Price Point (INR)</label>
+                        <div class="relative">
+                            <span class="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₹</span>
+                            <input 
+                                type="number" 
+                                name="price" 
+                                id="price" 
+                                placeholder="0.00" 
+                                required 
+                                class="w-full pl-12 pr-6 py-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-indigo-600 focus:bg-white transition-all outline-none font-bold text-slate-900"
+                            />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label for="imageUrl" class="block text-xs font-black text-slate-400 uppercase tracking-[0.15em] ml-1">Resource Image URL</label>
+                    <input 
+                        type="text" 
+                        name="imageUrl" 
+                        id="imageUrl" 
+                        placeholder="https://cdn.store.com/assets/..." 
+                        required 
+                        class="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-indigo-600 focus:bg-white transition-all outline-none font-semibold text-slate-600 text-sm"
+                    />
+                </div>
+
+                <div class="space-y-2">
+                    <label for="desc" class="block text-xs font-black text-slate-400 uppercase tracking-[0.15em] ml-1">Market Description</label>
+                    <textarea 
+                        name="desc" 
+                        id="desc" 
+                        rows="5" 
+                        required 
+                        placeholder="Define the features and benefits of this product..."
+                        class="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-indigo-600 focus:bg-white transition-all outline-none font-medium text-slate-700 leading-relaxed"
+                    ></textarea>
+                </div>
+
+                <div class="pt-8 border-t border-slate-50 flex flex-col sm:flex-row items-center justify-between gap-6">
+                    <p class="text-xs text-slate-400 font-bold max-w-xs leading-relaxed italic">
+                        By submitting this form, you are committing these changes to the global production database.
+                    </p>
+                    <div class="flex items-center space-x-6 w-full sm:w-auto">
+                        <button type="reset" class="text-xs font-black text-slate-400 hover:text-slate-600 uppercase tracking-widest transition">Reset Fields</button>
+                        <button type="submit" class="flex-1 sm:flex-none px-12 py-5 bg-indigo-600 text-white rounded-2xl font-black shadow-xl shadow-indigo-100 hover:bg-indigo-700 hover:scale-105 active:scale-95 transition-all uppercase tracking-widest text-xs">
+                           Commit to Catalog
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

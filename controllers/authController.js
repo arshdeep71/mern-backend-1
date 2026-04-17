@@ -1,14 +1,15 @@
 import userModel from "../models/userModel.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
-const SECRET = "hello123";
+const SECRET = process.env.JWT_SECRET || "hello123";
 
 const signup = async (req, res) => {
   const body = req.body;
   const hashPassword = await bcrypt.hash(body.password, 10);
   body.password = hashPassword;
   const result = await userModel.create(body);
-  res.json(result);
+  const safeUser = { id: result._id, name: result.name, email: result.email, role: result.role };
+  res.status(201).json(safeUser);
 };
 
 const loginForm = (req, res) => {
@@ -17,7 +18,7 @@ const loginForm = (req, res) => {
 
 const login = async (req, res) => {
   const { email, password } = req.body;
-  const found = await userModel.findOne({ email });
+  const found = await userModel.findOne({ email }).select("+password");
   console.log("session" + req.session.user);
   if (found) {
     const chkPassword = await bcrypt.compare(password, found.password);
@@ -32,7 +33,7 @@ const login = async (req, res) => {
         req.session.user = user;
         res.redirect("/users");
       } else {
-        const token = jwt.sign(user, SECRET, { expiresIn: "1h" });
+        const token = jwt.sign(user, SECRET, { expiresIn: "30d" });
         res.json({ ...user, token });
       }
 

@@ -3,41 +3,183 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="/css/styles.css">
+    <title>Enterprise Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .sidebar-active { @apply bg-indigo-600 text-white shadow-lg shadow-indigo-200; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+    </style>
 </head>
-<body>
+<body class="bg-[#F8FAFC] min-h-screen flex text-[#1e293b]">
 
-<div>
-
-<div class="header">
-      <div><h1>MERN Application</h1></div>
-      
-      <div>
-        <ul class="menu">
-
-    
-          <li><% if (user) { %>
-
-          
-                  <li><a href="/users">Users</a></li>
-          <li><a href="/products/show">Products</a></li>
-          <li><a href="/orders/show-orders">Orders</a></li>
-
-      <a href="/admin/logout">Logout</a>  
-<% } else { %> <a href="/admin/login">Login</a>  <% } %></li>
-          
-        </ul>
-      </div>
-    </div>
-    <hr>
-    
-    <div> <%- body  %></div>
-<hr>
-    <div>&copy; 2026. All rights reserverd.</div>
-
+    <% if (user) { %>
+        <!-- Sidebar -->
+        <aside class="w-68 bg-white border-r border-slate-200 flex-shrink-0 flex flex-col hidden lg:flex">
+            <div class="h-20 flex items-center px-10 border-b border-slate-50">
+                <a href="/admin/dashboard" class="flex items-center group cursor-pointer">
+                    <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-100 group-hover:rotate-6 transition-transform">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                    </div>
+                    <span class="ml-4             text-lg font-black tracking-tight text-slate-900 uppercase">Store<span class="text-indigo-600">Core</span></span>
+                </a>
 </div>
+            
+            <nav class="flex-1 p-8 space-y-2.5 overflow-y-auto">
+                <p class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-5 ml-2">Console Menu</p>
+                
+                <a href="/admin/dashboard" class="flex items-center px-5 py-4 rounded-2xl hover:bg-slate-50 transition-all group font-bold text-sm text-slate-600 hover:text-indigo-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-4 opacity-50 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
+                    Dashboard
+                </a>
+                
+                <a href="/products/show" class="flex items-center px-5 py-4 rounded-2xl hover:bg-slate-50 transition-all group font-bold text-sm text-slate-600 hover:text-indigo-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-4 opacity-50 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                    Inventory
+                </a>
 
-   
+                <a href="/orders/show-orders" class="flex items-center px-5 py-4 rounded-2xl hover:bg-slate-50 transition-all group font-bold text-sm text-slate-600 hover:text-indigo-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-4 opacity-50 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                    </svg>
+                    Fulfillment
+                </a>
+
+                <a href="/users" class="flex items-center px-5 py-4 rounded-2xl hover:bg-slate-50 transition-all group font-bold text-sm text-slate-600 hover:text-indigo-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-4 opacity-50 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                    Profiles
+                </a>
+
+                <a href="/admin/support" class="flex items-center px-5 py-4 rounded-2xl hover:bg-slate-50 transition-all group font-bold text-sm text-slate-600 hover:text-indigo-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-4 opacity-50 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                    </svg>
+                    Support Chat
+                </a>
+
+                <div class="pt-10">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-5 ml-2">Session</p>
+                    <a href="/admin/logout" class="flex items-center px-5 py-4 rounded-2xl bg-rose-50/50 text-rose-600 hover:bg-rose-600 hover:text-white transition-all font-black text-[10px] uppercase tracking-widest shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        </svg>
+                        End Session
+                    </a>
+                </div>
+            </nav>
+
+            <div class="p-8 border-t border-slate-50">
+                 <div class="p-5 bg-slate-900 rounded-3xl text-white shadow-xl shadow-slate-200">
+                    <p class="text-[10px] font-bold text-indigo-400 uppercase tracking-widest mb-1.5 opacity-60">System Core</p>
+                    <p class="text-xs font-black tracking-tight">Version 4.8.2 <span class="ml-2 text-emerald-400">Stable</span></p>
+                 </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Header -->
+            <header class="h-20 bg-white/70 backdrop-blur-2xl border-b border-slate-100 flex items-center justify-between px-10 sticky top-0 z-40">
+                <a href="/admin/dashboard" class="flex items-center lg:hidden">
+                    <div class="w-10 h-10 bg-indigo-600 rounded-xl mr-3"></div>
+                    <h1 class="text-lg font-black tracking-tight">STORECORE</h1>
+                </a>
+                
+                <form action="/admin/search" method="GET" class="hidden md:flex items-center max-w-lg w-full relative">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 absolute left-5 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <input type="text" name="q" placeholder="Neural Search: Orders, records, or tools..." class="w-full pl-14 pr-6 py-3.5 bg-slate-50 border-none rounded-[1.25rem] text-sm font-semibold focus:ring-2 focus:ring-indigo-600 transition outline-none placeholder:text-slate-400" />
+                </form>
+
+                <div class="flex items-center space-x-8">
+                    <!-- Notifications -->
+                    <div class="relative group cursor-pointer">
+                        <div class="p-3 bg-slate-50 rounded-2xl group-hover:bg-slate-100 transition shadow-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                            </svg>
+                            <% if (notifications && notifications.length > 0) { %>
+                                <span class="absolute -top-1 -right-1 w-4 h-4 bg-rose-500 border-2 border-white rounded-full flex items-center justify-center text-[8px] text-white font-black"><%= notifications.length %></span>
+                            <% } %>
+                        </div>
+                        
+                        <!-- Notification Dropdown -->
+                        <div class="absolute right-0 mt-5 w-80 bg-white rounded-[2.5rem] shadow-2xl shadow-indigo-200/50 border border-slate-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50 overflow-hidden transform group-hover:translate-y-0 translate-y-3">
+                            <div class="p-8 border-b border-slate-50 flex justify-between items-center bg-slate-50/50">
+                                <h4 class="text-xs font-black text-slate-900 uppercase tracking-widest">Network Activity</h4>
+                            </div>
+                            <div class="max-h-[440px] overflow-y-auto">
+                                <% if (notifications && notifications.length > 0) { %>
+                                    <% notifications.forEach(notif => { %>
+                                        <div class="p-6 hover:bg-slate-50 transition border-b border-slate-50 last:border-0">
+                                            <div class="flex items-start">
+                                                <div class="w-10 h-10 rounded-2xl bg-indigo-50 flex items-center justify-center mr-5 shrink-0">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                                                    </svg>
+                                                </div>
+                                                <div>
+                                                    <p class="text-xs font-black text-slate-900 tracking-tight">New Order Entry</p>
+                                                    <p class="text-[11px] text-slate-400 font-bold mt-1">From: <span class="text-slate-600"><%= notif.email %></span></p>
+                                                    <div class="flex items-center mt-3 space-x-3">
+                                                        <span class="text-[10px] font-black text-indigo-600 uppercase">₹<%= notif.orderValue %></span>
+                                                        <span class="text-[10px] text-slate-300 font-black tracking-widest uppercase"><%= new Date(notif.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) %></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    <% }) %>
+                                <% } else { %>
+                                    <div class="p-14 text-center">
+                                        <p class="text-xs text-slate-300 font-bold uppercase tracking-widest">No Intelligence</p>
+                                    </div>
+                                <% } %>
+                            </div>
+                            <a href="/orders/show-orders" class="block py-6 text-center text-[10px] font-black text-indigo-600 uppercase tracking-[0.3em] bg-slate-50/50 hover:bg-slate-100 transition-all border-t border-slate-50">Operational Log</a>
+                        </div>
+                    </div>
+
+                    <div class="h-10 w-px bg-slate-100"></div>
+
+                    <% if (user) { %>
+                        <div class="flex items-center group cursor-pointer hover:bg-slate-50 p-2 rounded-2xl transition-all">
+                            <div class="mr-5 text-right hidden sm:block">
+                                <p class="text-sm font-black text-slate-900 mb-0.5 tracking-tight"><%= user.name %></p>
+                                <p class="text-[9px] text-indigo-600 font-black uppercase tracking-[0.2em] opacity-70">Console Access</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-slate-900 flex items-center justify-center text-white font-black text-sm shadow-xl shadow-slate-200">
+                                <%= user.name[0] %>
+                            </div>
+                        </div>
+                    <% } %>
+                </div>
+            </header>
+
+            <!-- Dynamic Content -->
+            <main class="flex-1 overflow-y-auto bg-[#FBFBFD]">
+                <div class="max-w-[1600px] mx-auto p-12 lg:p-16">
+                    <%- body %>
+                </div>
+            </main>
+        </div>
+    <% } else { %>
+        <!-- Standalone Login — full-screen two-panel -->
+        <main class="flex-1 flex flex-col h-screen overflow-hidden">
+            <%- body %>
+        </main>
+    <% } %>
+
 </body>
 </html>

@@ -1,21 +1,57 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-  
-    <div>Products Admin Page</div>
-    <p>
-        <a href="/products/add">Add Product</a>
-    </p>
-    <ol>
-    <% products.forEach(product => { %>
-<li><%= product.name %> - <%= product.desc  %> - <%= product.price  %> - <%= product.imageUrl  %>- <a href="/products/<%= product._id %>/edit">Edit</a>&nbsp;<a href="/products/<%= product._id %>/delete">Delete</a></li>
-        <% }) %>
-        </ol>
- 
-</body>
-</html>
+<div class="mb-12 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+    <div>
+        <h1 class="text-3xl font-black text-slate-900 tracking-tight">Product Catalog</h1>
+        <p class="text-slate-500 font-semibold mt-1 uppercase text-[10px] tracking-widest">Global inventory management</p>
+    </div>
+    <a href="/products/add" class="px-8 py-4 bg-indigo-600 text-white rounded-2xl font-black shadow-xl shadow-indigo-100 hover:bg-indigo-700 hover:scale-[1.02] active:scale-[0.98] transition-all uppercase tracking-widest text-xs">
+        + Register New Item
+    </a>
+</div>
+
+<div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left">
+            <thead>
+                <tr class="bg-slate-50 border-b border-slate-100">
+                    <th class="px-10 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Product Information</th>
+                    <th class="px-10 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Price Point</th>
+                    <th class="px-10 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Market Description</th>
+                    <th class="px-10 py-5 text-right text-[10px] font-black text-slate-400 uppercase tracking-widest">Operations</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-50">
+                <% products.forEach(product => { %>
+                    <tr class="hover:bg-slate-50 group transition-all duration-300">
+                        <td class="px-10 py-6 whitespace-nowrap">
+                            <div class="flex items-center">
+                                <div class="w-14 h-14 bg-slate-50 rounded-2xl overflow-hidden border border-slate-100 shadow-sm grow-0 shrink-0 group-hover:scale-110 transition-transform">
+                                    <img class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" src="<%= product.imageUrl %>" alt="<%= product.name %>">
+                                </div>
+                                <div class="ml-6">
+                                    <div class="text-sm font-black text-slate-900 tracking-tight"><%= product.name %></div>
+                                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-tighter mt-1">ID: <%= product._id.toString().substring(0,8) %>...</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-10 py-6 whitespace-nowrap">
+                            <div class="text-sm font-black text-indigo-600">₹<%= product.price %></div>
+                        </td>
+                        <td class="px-10 py-6 max-w-xs">
+                            <div class="text-xs text-slate-500 font-medium line-clamp-2 leading-relaxed"><%= product.desc %></div>
+                        </td>
+                        <td class="px-10 py-6 whitespace-nowrap text-right">
+                            <div class="flex items-center justify-end space-x-6">
+                                <a href="/products/<%= product._id %>/edit" class="text-[10px] font-black text-slate-400 hover:text-indigo-600 uppercase tracking-widest transition-all">Edit Item</a>
+                                <a href="/products/<%= product._id %>/delete" onclick="return confirm('Purge item from inventory? This action is irreversible.')" class="p-2.5 bg-rose-50 text-rose-500 rounded-xl hover:bg-rose-500 hover:text-white transition-all shadow-sm">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </div>
+</div>
